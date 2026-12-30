@@ -1,8 +1,8 @@
 import {dtype, DTypeLike, DType} from "./dtype.ts"
 
 type NestedArray<T> = Array<T> | Array<NestedArray<T>>;     
-type ArrayLike = NestedArray<number> | number;
-type ShapeLike = Array<number>;
+export type ArrayLike = NestedArray<number> | number;
+export type ShapeLike = Array<number>;
 type NumericTypedArray =
   | Int8Array
   | Uint8Array
@@ -24,16 +24,22 @@ export class NDArray
     buffer: NumericTypedArray | null = null;
     transposed: boolean = false;
 
-    constructor(shape: Array<number>, dt: DTypeLike)
+    constructor(arr: ArrayLike, shape: Array<number> | null = null, dt: DTypeLike = DType.FLOAT32)
     {
+        if (shape == null)
+        {
+            shape = arrayShape(arr);
+        }
         this.shape = shape;
         this.dtype = dtype(dt);
         this.buffer = newBuffer(this.shape, this.dtype);
         this.stride = strideFromShape(shape);
+        this.transposed = false;
     }
 
-    numElem(): number
+    size(): number
     {
+        // Check for any data
         if (this.shape.length > 0)
         {
             let num = 1;
@@ -49,22 +55,32 @@ export class NDArray
         }
     }
 
-    assign(arr: ArrayLike)
+    assign(arr: ArrayLike): NDArray
     {
-
+        return this;
     }
 
-    set(indices)
+    get(indices: any): number
     {
-
+        return 0;
     }
 
-    slice(indices)
+    ndim(): number
     {
-        
+        return this.shape.length;
     }
 
-    transpose()
+    set(indices: any): NDArray
+    {
+        return this;
+    }
+
+    slice(indices: any): NDArray
+    {
+        return this;
+    }
+
+    transpose(): NDArray
     {
         this.transposed = !this.transposed;
         return this;
@@ -74,6 +90,31 @@ export class NDArray
 export function array(arr: ArrayLike, shape: ShapeLike, dt: DTypeLike = DType.FLOAT32)
 {
     return new NDArray(shape, dt);
+}
+
+export function arrayShape(arr: ArrayLike): ShapeLike
+{
+    var shape = [];
+    if (typeof arr === "number")
+    {
+        return [];
+    }
+    else
+    {
+        let currArr: NestedArray<number> | number = arr;
+        let stop = false;
+        while (!stop)
+        {
+            if (typeof currArr != "number")
+            {
+                shape.push(currArr.length);
+                let nextArr: NestedArray<number> | number = currArr[0];
+                stop = (typeof nextArr === "number");
+                currArr = nextArr;
+            }
+        }
+        return shape;
+    }
 }
 
 function newBuffer(shape: ShapeLike, dtype: DType): NumericTypedArray
