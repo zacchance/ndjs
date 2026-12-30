@@ -1,5 +1,8 @@
 import {dtype, DTypeLike, DType} from "./dtype.ts"
 
+/*
+Types
+*/
 type NestedArray<T> = Array<T> | Array<NestedArray<T>>;     
 export type ArrayLike = NestedArray<number> | number;
 export type ShapeLike = Array<number>;
@@ -16,6 +19,9 @@ type NumericTypedArray =
   | BigUint64Array
   | Float64Array;
 
+/*
+Classes
+*/
 export class NDArray
 {
     shape: ShapeLike = [];
@@ -92,6 +98,19 @@ export function array(arr: ArrayLike, shape: ShapeLike, dt: DTypeLike = DType.FL
     return new NDArray(shape, dt);
 }
 
+/*
+* Determine array shape from Array.
+*
+* Parameters
+* ----------
+* arr : ArrayLike
+*     Input array.
+*
+* Returns
+* -------
+* shape : ShapeLike
+*     Array shape.
+*/
 export function arrayShape(arr: ArrayLike): ShapeLike
 {
     var shape = [];
@@ -114,6 +133,35 @@ export function arrayShape(arr: ArrayLike): ShapeLike
             }
         }
         return shape;
+    }
+}
+
+/*
+* Determine array shape from Array.
+*
+* Parameters
+* ----------
+* arr : ArrayLike
+*     Input array.
+*
+* Returns
+* -------
+* shape : ShapeLike
+*     Array shape.
+*/
+export function assignBuffer(arr: ArrayLike, shape: ShapeLike, buffer: Buffer): void
+{
+    let currArr: NestedArray<number> | number = arr;
+    let stop = false;
+    while (!stop)
+    {
+        if (typeof currArr != "number")
+        {
+            shape.push(currArr.length);
+            let nextArr: NestedArray<number> | number = currArr[0];
+            stop = (typeof nextArr === "number");
+            currArr = nextArr;
+        }
     }
 }
 
@@ -164,4 +212,18 @@ function strideFromShape(shape: ShapeLike)
         }
     }
     return stride;
+}
+
+export function index(stride: Array<number>, ...indices: Array<number>): number
+{
+    if (stride.length != indices.length)
+    {
+        throw new Error("Stride and indices must be of same length.");
+    }
+    let ix = 0;
+    for (let ii = 0; ii < stride.length; ii++)
+    {
+        ix += stride[ii]*indices[ii];
+    }
+    return ix;
 }
