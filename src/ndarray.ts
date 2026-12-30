@@ -1,6 +1,7 @@
 import {dtype, DTypeLike, DType} from "./dtype.ts"
 
-type ArrayLike = Array<number> | number;
+type NestedArray<T> = Array<T> | Array<NestedArray<T>>;     
+type ArrayLike = NestedArray<number> | number;
 type ShapeLike = Array<number>;
 type NumericTypedArray =
   | Int8Array
@@ -21,6 +22,7 @@ export class NDArray
     dtype: number = DType.VOID;
     stride: Array<number> = [];
     buffer: NumericTypedArray | null = null;
+    transposed: boolean = false;
 
     constructor(shape: Array<number>, dt: DTypeLike)
     {
@@ -28,6 +30,44 @@ export class NDArray
         this.dtype = dtype(dt);
         this.buffer = newBuffer(this.shape, this.dtype);
         this.stride = strideFromShape(shape);
+    }
+
+    numElem(): number
+    {
+        if (this.shape.length > 0)
+        {
+            let num = 1;
+            for (let ii = 0; ii < this.shape.length; ii++)
+            {
+                num *= this.shape[ii];
+            }
+            return num;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+
+    assign(arr: ArrayLike)
+    {
+
+    }
+
+    set(indices)
+    {
+
+    }
+
+    slice(indices)
+    {
+        
+    }
+
+    transpose()
+    {
+        this.transposed = !this.transposed;
+        return this;
     }
 }
 
